@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PickedByMe — Uitgelichte Amazon Picks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf7f2;
+      --ink: #1a1a18;
+      --muted: #7a7a72;
+      --accent: #c8421a;
+      --accent-light: #f5ede8;
+      --card: #ffffff;
+      --border: #e8e3da;
+      --tag-bg: #f0ebe2;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1.5rem, 5vw, 5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      position: sticky;
+      top: 0;
+      background: rgba(250,247,242,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .affiliate-badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      border-radius: 2rem;
+    }
+
+    /* ── LANGUAGE SWITCHER ── */
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      overflow: hidden;
+      background: var(--card);
+    }
+
+    .lang-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.8rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      line-height: 1;
+    }
+
+    .lang-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .lang-btn:first-child { border-radius: 2rem 0 0 2rem; }
+    .lang-btn:last-child  { border-radius: 0 2rem 2rem 0; }
+
+    .lang-divider {
+      width: 1px;
+      height: 1.1rem;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: clamp(3rem, 8vw, 7rem) clamp(1.5rem, 5vw, 5rem) clamp(2rem, 5vw, 4rem);
+      max-width: 680px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      letter-spacing: -1px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 500px;
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      padding: 0 clamp(1.5rem, 5vw, 5rem) 2rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      padding: 0 clamp(1.5rem, 5vw, 5rem) 5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s, box-shadow 0.22s;
+      animation: fadeUp 0.45s both;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.09);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--tag-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .card-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+      background: var(--tag-bg);
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 2rem;
+    }
+    .tag.featured { background: var(--accent-light); color: var(--accent); }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .price-from { font-size: 0.75rem; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+
+    .btn-amazon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.18s, transform 0.14s;
+      white-space: nowrap;
+    }
+    .btn-amazon:hover { background: #a83515; transform: scale(1.03); }
+
+    /* ── DISCLOSURE ── */
+    .disclosure {
+      text-align: center;
+      font-size: 0.77rem;
+      color: var(--muted);
+      padding: 2.5rem clamp(1.5rem, 5vw, 5rem);
+      border-top: 1px solid var(--border);
+      line-height: 1.7;
+    }
+
+    .card.hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">Picked<span>ByMe</span></a>
+  <div class="header-right">
+    <span class="affiliate-badge">Amazon Affiliate</span>
+    <div class="lang-switcher">
+      <button class="lang-btn" data-lang="nl">NL</button>
+      <div class="lang-divider"></div>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <p class="hero-eyebrow" data-i18n="eyebrow"></p>
+  <h1 data-i18n="headline"></h1>
+  <p data-i18n="subline"></p>
+</section>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all"    data-i18n="filter-all"></button>
+  <button class="filter-btn"        data-filter="tech"   data-i18n="filter-tech"></button>
+  <button class="filter-btn"        data-filter="home"   data-i18n="filter-home"></button>
+  <button class="filter-btn"        data-filter="health" data-i18n="filter-health"></button>
+  <button class="filter-btn"        data-filter="books"  data-i18n="filter-books"></button>
+</div>
+
+<div class="grid" id="grid">
+
+  <!-- ══ CARD 1 ══ -->
+  <div class="card" data-category="tech">
+    <div class="card-img">📷</div>
+    <div class="card-body">
+      <div class="card-tags">
+        <span class="tag featured" data-i18n="top-pick"></span>
+        <span class="tag">Tech</span>
+      </div>
+      <div class="card-title">Sony WH-1000XM5 Headphones</div>
+      <div class="card-desc" data-i18n="desc-sony"></div>
+      <div class="card-footer">
+        <div>
+          <div class="price-from" data-i18n="from"></div>
+          <div class="price">€ 299</div>
+        </div>
+        <a class="btn-amazon" href="https://www.amazon.nl/dp/B09XS7JWHH?tag=YOUR-TAG-HERE" target="_blank" rel="noopener sponsored" data-i18n="cta"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARD 2 ══ -->
+  <div class="card" data-category="home">
+    <div class="card-img">☕</div>
+    <div class="card-body">
+      <div class="card-tags">
+        <span class="tag" data-i18n="filter-home"></span>
+      </div>
+      <div class="card-title">Fellow Stagg EKG Kettle</div>
+      <div class="card-desc" data-i18n="desc-kettle"></div>
+      <div class="card-footer">
+        <div>
+          <div class="price-from" data-i18n="from"></div>
+          <div class="price">€ 159</div>
+        </div>
+        <a class="btn-amazon" href="https://www.amazon.nl/dp/B07DTMZL56?tag=YOUR-TAG-HERE" target="_blank" rel="noopener sponsored" data-i18n="cta"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARD 3 ══ -->
+  <div class="card" data-category="health">
+    <div class="card-img">🏃</div>
+    <div class="card-body">
+      <div class="card-tags">
+        <span class="tag featured" data-i18n="top-pick"></span>
+        <span class="tag" data-i18n="filter-health"></span>
+      </div>
+      <div class="card-title">Garmin Forerunner 265</div>
+      <div class="card-desc" data-i18n="desc-garmin"></div>
+      <div class="card-footer">
+        <div>
+          <div class="price-from" data-i18n="from"></div>
+          <div class="price">€ 399</div>
+        </div>
+        <a class="btn-amazon" href="https://www.amazon.nl/dp/B0BS3HWJNT?tag=YOUR-TAG-HERE" target="_blank" rel="noopener sponsored" data-i18n="cta"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARD 4 ══ -->
+  <div class="card" data-category="books">
+    <div class="card-img">📚</div>
+    <div class="card-body">
+      <div class="card-tags">
+        <span class="tag" data-i18n="filter-books"></span>
+      </div>
+      <div class="card-title">Same as Ever — Morgan Housel</div>
+      <div class="card-desc" data-i18n="desc-book"></div>
+      <div class="card-footer">
+        <div>
+          <div class="price-from" data-i18n="from"></div>
+          <div class="price">€ 18</div>
+        </div>
+        <a class="btn-amazon" href="https://www.amazon.nl/dp/0593332709?tag=YOUR-TAG-HERE" target="_blank" rel="noopener sponsored" data-i18n="cta"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARD 5 ══ -->
+  <div class="card" data-category="tech">
+    <div class="card-img">💡</div>
+    <div class="card-body">
+      <div class="card-tags">
+        <span class="tag">Tech</span>
+      </div>
+      <div class="card-title">Anker 737 Power Bank</div>
+      <div class="card-desc" data-i18n="desc-anker"></div>
+      <div class="card-footer">
+        <div>
+          <div class="price-from" data-i18n="from"></div>
+          <div class="price">€ 89</div>
+        </div>
+        <a class="btn-amazon" href="https://www.amazon.nl/dp/B09VPHVT2Z?tag=YOUR-TAG-HERE" target="_blank" rel="noopener sponsored" data-i18n="cta"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CARD 6 ══ -->
+  <div class="card" data-category="home">
+    <div class="card-img">🪴</div>
+    <div class="card-body">
+      <div class="card-tags">
+        <span class="tag" data-i18n="filter-home"></span>
+      </div>
+      <div class="card-title">Levoit Core 300 Luchtreiniger</div>
+      <div class="card-desc" data-i18n="desc-levoit"></div>
+      <div class="card-footer">
+        <div>
+          <div class="price-from" data-i18n="from"></div>
+          <div class="price">€ 99</div>
+        </div>
+        <a class="btn-amazon" href="https://www.amazon.nl/dp/B08L73QL1V?tag=YOUR-TAG-HERE" target="_blank" rel="noopener sponsored" data-i18n="cta"></a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+<footer class="disclosure" data-i18n="disclosure"></footer>
+
+<script>
+  // ══════════════════════════════════════════
+  //  TRANSLATIONS
+  // ══════════════════════════════════════════
+  const i18n = {
+    nl: {
+      'eyebrow':       'Persoonlijk aanbevolen',
+      'headline':      'Spullen die ik zelf gebruik & geweldig vind.',
+      'subline':       'Geen opvulling, geen onzin — alleen producten die ik getest heb en die echt de moeite waard zijn.',
+      'filter-all':    'Alles',
+      'filter-tech':   'Tech',
+      'filter-home':   'Wonen',
+      'filter-health': 'Gezondheid',
+      'filter-books':  'Boeken',
+      'top-pick':      '★ Topaanrader',
+      'from':          'vanaf',
+      'cta':           'Bekijk op Amazon ↗',
+      'desc-sony':     'Topklasse ruisonderdrukking. Ik gebruik ze op elke vlucht — de ANC is echt indrukwekkend en de batterij gaat de hele dag mee.',
+      'desc-kettle':   'Precieze temperatuurregeling voor koffie. Een beetje verwennend, maar het heeft mijn ochtendroutine compleet veranderd.',
+      'desc-garmin':   'Mijn favoriete hardloophorloge. Trainingsbelasting, AMOLED-scherm en 13 dagen batterijduur — een droom voor data-nerds.',
+      'desc-book':     'Een tijdloze verzameling ideeën over menselijk gedrag en beslissingen. Uitgelezen in twee sessies en meteen een exemplaar voor een vriend gekocht.',
+      'desc-anker':    '24.000 mAh met 140W output — laadt mijn laptop en telefoon tegelijk op. Een absolute redder op reisdagen.',
+      'desc-levoit':   'Stil genoeg om mee te slapen, krachtig genoeg om echt verschil te maken. Zeker handig in de winter als de ramen dicht blijven.',
+      'disclosure':    '<strong>Affiliate-openbaarmaking:</strong> Als Amazon Associate verdien ik aan in aanmerking komende aankopen via links op deze site.<br>Dit kost jou niets extra — en helpt mij om aanbevelingen te blijven doen.',
+    },
+    en: {
+      'eyebrow':       'Handpicked recommendations',
+      'headline':      'Things I actually use & love.',
+      'subline':       'No filler, no fluff — just the products I\'ve tested, enjoyed, and think are genuinely worth your money.',
+      'filter-all':    'All picks',
+      'filter-tech':   'Tech',
+      'filter-home':   'Home',
+      'filter-health': 'Health',
+      'filter-books':  'Books',
+      'top-pick':      '★ Top pick',
+      'from':          'from',
+      'cta':           'View on Amazon ↗',
+      'desc-sony':     'Best-in-class noise cancellation. I use these on every flight — the ANC is genuinely magical and battery life lasts all day.',
+      'desc-kettle':   'Precise temperature control for pour-over coffee. It\'s a little indulgent but completely changed my morning routine.',
+      'desc-garmin':   'My go-to running watch. Training load tracking, AMOLED screen, and 13-day battery life — the data nerd\'s dream.',
+      'desc-book':     'A timeless collection of ideas about human behavior and decision-making. Read it in two sittings and immediately bought a copy for a friend.',
+      'desc-anker':    '24,000 mAh with 140W output — charges my laptop and phone simultaneously. Absolute lifesaver for travel days.',
+      'desc-levoit':   'Silent enough to run while sleeping, powerful enough to make a real difference. Especially good in winter when windows stay closed.',
+      'disclosure':    '<strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases made through links on this site.<br>This costs you nothing extra — and helps me keep making recommendations.',
+    }
+  };
+
+  // ══════════════════════════════════════════
+  //  APPLY LANGUAGE
+  // ══════════════════════════════════════════
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (i18n[lang][key] !== undefined) {
+        el.innerHTML = i18n[lang][key];
+      }
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+  }
+
+  // Language switcher
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+  });
+
+  // ══════════════════════════════════════════
+  //  CATEGORY FILTER
+  // ══════════════════════════════════════════
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards      = document.querySelectorAll('.card');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(card => {
+        const match = f === 'all' || card.dataset.category === f;
+        card.classList.toggle('hidden', !match);
+      });
+    });
+  });
+
+  // ══════════════════════════════════════════
+  //  INIT — default Nederlands
+  // ══════════════════════════════════════════
+  applyLang('nl');
+</script>
+
+</body>
+</html>
